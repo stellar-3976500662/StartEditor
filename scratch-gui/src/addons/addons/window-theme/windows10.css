@@ -1,0 +1,51 @@
+/*
+ * Windows 10 窗口样式 —— 只负责按钮
+ * ---------------------------------------------------------------------------
+ * 窗口圆角、标题栏厚度、按钮组与标题的位置都由「设置 → 外观 → 弹窗样式」控制。
+ * 按钮高度用 100%，这样标题栏调厚调薄都不会把按钮裁掉一半。
+ */
+
+.addon-window-controls {
+  gap: 0 !important;
+  height: 100% !important;
+  align-items: stretch !important;
+}
+
+.addon-window-btn {
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer !important;
+  width: 46px !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 0 !important;
+  color: var(--text-primary, #666666) !important;
+  font-size: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.addon-window-btn:hover {
+  background: var(--ui-tertiary, #e5e5e5) !important;
+  color: var(--text-primary, #333333) !important;
+}
+
+.addon-window-btn-close:hover {
+  background: #e81123 !important;
+  color: var(--ui-white, #ffffff) !important;
+}
+
+.addon-window-btn svg {
+  display: block !important;
+  width: 10px !important;
+  height: 10px !important;
+  stroke-width: 2.5px !important;
+  stroke: currentColor !important;
+}
+
+.addon-window-btn-close svg {
+  stroke-width: 2.2px !important;
+}

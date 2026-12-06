@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Start Editor 构建器</title>
+<style>
+    :root {
+        --accent: #E0524B;
+        --ink: #1F2328;
+        --muted: #6B7280;
+        --bg: #F7F7F8;
+        --card: #FFFFFF;
+        --line: #E3E4E8;
+        --ok: #2E9E5B;
+        --bad: #C0392B;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+        font-size: 13px;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        padding: 18px 20px 16px;
+        gap: 12px;
+        overflow: hidden;
+    }
+
+    h1 {
+        font-size: 19px;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: .2px;
+    }
+
+    .sub { color: var(--muted); font-size: 12px; margin-top: 3px; }
+
+    .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+    }
+
+    .summary { padding: 14px 16px; }
+
+    .summary .row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 9px;
+    }
+
+    .status { font-weight: 600; font-size: 13px; }
+
+    .eta { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+    .bar {
+        height: 10px;
+        background: #EDEEF1;
+        border-radius: 5px;
+        overflow: hidden;
+    }
+
+    .bar > i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--accent);
+        border-radius: 5px;
+        transition: width .3s ease;
+    }
+
+    .steps {
+        padding: 10px 16px;
+        overflow-y: auto;
+        flex: 0 1 auto;
+        max-height: 42vh;
+    }
+
+    .step { padding: 7px 0; }
+
+    .step + .step { border-top: 1px solid #F0F1F3; }
+
+    .step .head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 5px;
+    }
+
+    .mark {
+        width: 14px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+        flex: 0 0 auto;
+    }
+
+    .name { flex: 1; font-size: 12px; color: var(--ink); }
+    .step.running .name { font-weight: 600; }
+    .trail { color: var(--muted); font-size: 11px; flex: 0 0 auto; }
+
+    .mini { height: 4px; background: #EDEEF1; border-radius: 2px; overflow: hidden; }
+
+    .mini > i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--accent);
+        border-radius: 2px;
+        transition: width .3s ease;
+    }
+
+    .step.done .mark { color: var(--ok); }
+    .step.done .mini > i { background: var(--ok); }
+    .step.failed .mark { color: var(--bad); }
+    .step.failed .mini > i { background: var(--bad); }
+
+    .log {
+        flex: 1 1 auto;
+        min-height: 90px;
+        padding: 8px 12px;
+        overflow-y: auto;
+        font-family: Consolas, "Cascadia Mono", monospace;
+        font-size: 11px;
+        line-height: 1.55;
+        color: #3A3F47;
+        background: #FCFCFD;
+        white-space: pre-wrap;
+        word-break: break-all;
+    }
+
+    .log .err { color: var(--bad); }
+    .log .ok { color: var(--ok); }
+    .log .dim { color: var(--muted); }
+
+    .actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    button {
+        font-family: inherit;
+        font-size: 13px;
+        padding: 8px 16px;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        cursor: pointer;
+    }
+
+    button:hover { border-color: #C9CBD1; }
+    button:disabled { color: #A9ADB4; cursor: default; border-color: var(--line); }
+
+    button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+        font-weight: 600;
+    }
+
+    button.primary:hover { background: #D0483F; border-color: #D0483F; }
+    button.primary:disabled { background: #E9A29D; border-color: #E9A29D; color: #fff; }
+
+    .spacer { flex: 1; }
+
+    .hint { color: var(--muted); font-size: 11px; }
+
+    .setup { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+
+    .field { display: flex; align-items: center; gap: 8px; }
+
+    .field > label { color: var(--muted); font-size: 12px; flex: 0 0 auto; }
+
+    .path {
+        flex: 1; min-width: 0; padding: 6px 10px; border: 1px solid var(--line);
+        border-radius: 6px; background: #FCFCFD; font-size: 12px; color: var(--ink);
+        font-family: Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    .picks { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+
+    .pick { display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
+
+    .pick input { accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; }
+
+    .pick small { color: var(--muted); font-size: 11px; }
+</style>
+</head>
+<body>
+
+<h1>Start Editor 构建器</h1>
+<div class="sub">单文件 HTML · 安装程序 · 网页部署包 · 源码仓库包 · APK 壳工程</div>
+
+<div class="card summary">
+    <div class="row">
+        <div class="status" id="status">准备就绪</div>
+        <div class="eta" id="eta">预计总耗时 --:--</div>
+    </div>
+    <div class="bar"><i id="overall"></i></div>
+</div>
+
+<div class="card setup">
+    <div class="field">
+        <label>输出到</label>
+        <div class="path" id="out-path">读取中…</div>
+        <button id="btn-out">选择文件夹…</button>
+    </div>
+    <div class="picks" id="picks">
+        <label class="pick"><input type="checkbox" value="single" checked> 单文件 HTML</label>
+        <label class="pick"><input type="checkbox" value="setup" checked> 安装程序 setup.exe</label>
+        <label class="pick"><input type="checkbox" value="webzip" checked> 网页部署包 zip</label>
+        <label class="pick"><input type="checkbox" value="github" checked> 源码仓库包 zip</label>
+    </div>
+</div>
+
+<div class="card steps" id="steps">
+    <div class="hint">点击「开始构建」，这里会逐个显示每个产物的进度。</div>
+</div>
+
+<div class="card log" id="log"></div>
+
+<div class="actions">
+    <button class="primary" id="btn-start">开始构建</button>
+    <button id="btn-stop" disabled>停止</button>
+    <div class="spacer"></div>
+    <button id="btn-open">打开产物文件夹</button>
+</div>
+
+<script>
+    const $ = (id) => document.getElementById(id);
+    const stepsBox = $('steps'), logBox = $('log');
+
+    let rows = {};          // id -> {el, mini, trail, mark}
+    let stepEst = {};       // id -> 预估秒
+    let pct = {};           // id -> 0..100
+    let running = new Set();
+    let totalEst = 0;
+    let startedAt = null;
+    let finished = false;
+    let ticker = null;
+    let envInfo = null;
+
+    const clock = (sec) => {
+        sec = Math.max(0, Math.round(sec));
+        return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+    };
+
+    const addLog = (text, cls) => {
+        const div = document.createElement('div');
+        if (cls) div.className = cls;
+        div.textContent = text;
+        logBox.appendChild(div);
+        logBox.scrollTop = logBox.scrollHeight;
+        while (logBox.childElementCount > 400) logBox.removeChild(logBox.firstChild);
+    };
+
+    const setStatus = (text, color) => {
+        $('status').textContent = text;
+        $('status').style.color = color || 'var(--ink)';
+    };
+
+    const makeRow = (idx, id, label) => {
+        const el = document.createElement('div');
+        el.className = 'step';
+        el.innerHTML = '<div class="head"><span class="mark">○</span><span class="name"></span><span class="trail"></span></div><div class="mini"><i></i></div>';
+        el.querySelector('.name').textContent = idx + '. ' + label;
+        if (stepsBox.querySelector('.hint')) stepsBox.innerHTML = '';
+        stepsBox.appendChild(el);
+        rows[id] = {
+            el,
+            mark: el.querySelector('.mark'),
+            trail: el.querySelector('.trail'),
+            mini: el.querySelector('.mini > i')
+        };
+        stepsBox.scrollTop = stepsBox.scrollHeight;
+    };
+
+    const setRow = (id, state, percent, trail) => {
+        const row = rows[id];
+        if (!row) return;
+        row.el.className = 'step ' + state;
+        row.mark.textContent = state === 'done' ? '✓' : state === 'failed' ? '✕' : state === 'running' ? '●' : '○';
+        if (percent !== undefined) row.mini.style.width = Math.max(0, Math.min(100, percent)) + '%';
+        if (trail !== undefined) row.trail.textContent = trail;
+    };
+
+    const tick = () => {
+        if (!startedAt || totalEst <= 0) return;
+        const elapsed = (Date.now() - startedAt) / 1000;
+        let progressEst = 0;
+        for (const id of Object.keys(stepEst)) {
+            progressEst += stepEst[id] * (pct[id] || 0) / 100;
+        }
+        progressEst = Math.min(totalEst, progressEst);
+        const remaining = Math.max(0, totalEst - progressEst);
+        $('overall').style.width = Math.min(100, progressEst / totalEst * 100) + '%';
+        $('eta').textContent = finished
+            ? '总耗时 ' + clock(elapsed)
+            : '已用 ' + clock(elapsed) + ' · 预计剩余 ' + clock(remaining);
+    };
+
+    const handleLine = (line) => {
+        if (!line) return;
+        if (!line.startsWith('@@')) return;
+        const body = line.slice(2);
+        const cut = body.indexOf('|');
+        const kind = cut === -1 ? body : body.slice(0, cut);
+        const parts = cut === -1 ? [] : body.slice(cut + 1).split('|');
+
+        if (kind === 'BEGIN') {
+            totalEst = parseFloat(parts[1]) || 0;
+            $('eta').textContent = '预计总耗时 ' + clock(totalEst);
+            addLog('[开始] 输出目录：' + (parts[2] || (envInfo && envInfo.outDir)), 'dim');
+        } else if (kind === 'STEP') {
+            const idx = parts[0], id = parts[1], label = parts[2];
+            stepEst[id] = parseFloat(parts[3]) || 60;
+            pct[id] = 0;
+            running.add(id);
+            makeRow(idx, id, label);
+            setRow(id, 'running', 0, '0%');
+            setStatus(running.size > 1 ? ('构建中（' + running.size + ' 项并行）') : label);
+            addLog('[步骤 ' + idx + '] ' + label, 'dim');
+        } else if (kind === 'PROG') {
+            const id = parts[0];
+            pct[id] = parseFloat(parts[1]) || 0;
+            const note = parts[2] || '';
+            if (rows[id]) setRow(id, 'running', pct[id], Math.round(pct[id]) + '%' + (note ? ' · ' + note : ''));
+        } else if (kind === 'STEPDONE') {
+            const id = parts[0];
+            const secs = parts[1] || '0';
+            const state = parts[2];
+            pct[id] = 100;
+            running.delete(id);
+            setRow(id, 'done', 100, state === 'skipped' ? '已是最新 · ' + secs + 's' : '完成 ' + secs + 's');
+            if (running.size === 0) setStatus('阶段完成，继续…');
+        } else if (kind === 'LOG') {
+            addLog(parts.join('|'));
+        } else if (kind === 'ART') {
+            addLog('[产物] ' + parts.join('|'), 'ok');
+        } else if (kind === 'FAIL') {
+            const id = parts[0];
+            const msg = parts.slice(1).join('|');
+            running.delete(id);
+            setRow(id, 'failed', 0, '失败');
+            setStatus('构建失败', 'var(--bad)');
+            addLog('[失败] ' + msg, 'err');
+            finished = true;
+        } else if (kind === 'ALLOK') {
+            const secs = parseFloat(parts[0]) || 0;
+            setStatus('全部产物已生成', 'var(--ok)');
+            addLog('[完成] 总耗时 ' + clock(secs), 'ok');
+            finished = true;
+            $('overall').style.width = '100%';
+        }
+    };
+
+    $('btn-start').onclick = async () => {
+        rows = {}; stepEst = {}; pct = {}; running = new Set();
+        totalEst = 0; finished = false;
+        stepsBox.innerHTML = '';
+        logBox.innerHTML = '';
+        $('overall').style.width = '0%';
+        setStatus('正在启动构建…');
+        $('btn-start').disabled = true;
+        $('btn-stop').disabled = false;
+        startedAt = Date.now();
+        if (ticker) clearInterval(ticker);
+        ticker = setInterval(tick, 400);
+
+        const only = selectedIds();
+        if (!only.length) {
+            setStatus('请先勾选要构建的产物', 'var(--bad)');
+            addLog('[提示] 至少勾选一个产物。');
+            $('btn-start').disabled = false;
+            $('btn-stop').disabled = true;
+            clearInterval(ticker);
+            return;
+        }
+        const res = await window.builder.start({outDir: envInfo ? envInfo.outDir : null, only});
+        if (!res.ok) {
+            setStatus('无法启动构建', 'var(--bad)');
+            addLog('[错误] ' + (res.error || '未知'), 'err');
+            $('btn-start').disabled = false;
+            $('btn-stop').disabled = true;
+            clearInterval(ticker);
+        }
+    };
+
+    $('btn-stop').onclick = async () => {
+        await window.builder.stop();
+        $('btn-stop').disabled = true;
+    };
+
+    $('btn-open').onclick = () => window.builder.openOut();
+
+    window.builder.onLine(handleLine);
+    window.builder.onExit((code) => {
+        clearInterval(ticker);
+        $('btn-stop').disabled = true;
+        $('btn-start').disabled = false;
+        if (!finished) {
+            setStatus(code === 0 ? '构建结束' : '构建中断', code === 0 ? 'var(--ink)' : 'var(--bad)');
+            addLog('[退出] 进程退出码 ' + code, code === 0 ? 'dim' : 'err');
+        }
+    });
+    window.builder.onFatal((message) => {
+        setStatus('环境不完整', 'var(--bad)');
+        $('btn-start').disabled = true;
+        addLog(message, 'err');
+    });
+
+    const checkbox = () => Array.from(document.querySelectorAll('#picks input[type=checkbox]'));
+    const selectedIds = () => checkbox().filter((c) => c.checked).map((c) => c.value);
+
+    const refreshOutPath = (p) => {
+        $('out-path').textContent = p || '（未选择）';
+        $('out-path').title = p || '';
+    };
+
+    $('btn-out').onclick = async () => {
+        const picked = await window.builder.chooseOut();
+        if (picked) {
+            refreshOutPath(picked);
+            if (envInfo) envInfo.outDir = picked;
+            addLog('输出目录已改为：' + picked, 'dim');
+        }
+    };
+
+    checkbox().forEach((box) => {
+        box.addEventListener('change', () => window.builder.saveSelection(selectedIds()));
+    });
+
+    window.builder.env().then((info) => {
+        envInfo = info;
+        refreshOutPath(info.outDir);
+        if (Array.isArray(info.selected) && info.selected.length) {
+            checkbox().forEach((box) => {
+                box.checked = info.selected.includes(box.value);
+            });
+        }
+        addLog('项目目录：' + (info.root || '未找到'), 'dim');
+        addLog('产物目录：' + info.outDir, 'dim');
+        if (!info.root) setStatus('找不到项目根目录', 'var(--bad)');
+    });
+</script>
+</body>
+</html>

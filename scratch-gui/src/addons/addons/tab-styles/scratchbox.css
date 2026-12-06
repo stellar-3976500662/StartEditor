@@ -1,0 +1,12 @@
+/* ScratchBox Tab Styles —— 竖直导轨版
+   原本靠 margin-left 把横排标签错开，竖直导轨里要换成 margin-top，
+   否则标签会被往右顶出去、和导轨边缘对不齐。圆角保持方正一点的味道。 */
+
+[class*="gui_tab_"] {
+  border-radius: 0.75rem 0.4rem 0.4rem 0.75rem !important;
+}
+
+[class*="gui_tab_"]:not(:first-child) {
+  margin-top: 0.28rem !important;
+  margin-left: 0 !important;
+}

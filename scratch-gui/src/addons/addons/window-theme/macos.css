@@ -1,0 +1,50 @@
+/*
+ * macOS 窗口样式 —— 只负责按钮
+ * ---------------------------------------------------------------------------
+ * 窗口圆角、标题栏厚度、按钮组与标题的位置都由「设置 → 外观 → 弹窗样式」控制，
+ * 这里不再碰 .addon-window / -header / -title / -content，避免两套规则打架。
+ */
+
+.addon-window-controls {
+  gap: 8px !important;
+}
+
+.addon-window-btn {
+  width: 12px !important;
+  height: 12px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+}
+
+.addon-window-btn-close {
+  color: #FF5F57 !important;
+  background-color: #FF5F57 !important;
+  order: 1 !important;
+}
+
+.addon-window-btn-minimize {
+  color: #FEBC2E !important;
+  background-color: #FEBC2E !important;
+  order: 2 !important;
+}
+
+.addon-window-btn-maximize,
+.addon-window-btn-restore {
+  color: #28C840 !important;
+  background-color: #28C840 !important;
+  order: 3 !important;
+}
+
+.addon-window-btn svg {
+  display: block !important;
+  width: 8px !important;
+  height: 8px !important;
+  stroke: var(--ui-white, #ffffff) !important;
+  stroke-width: 2px !important;
+  opacity: 0 !important;
+  transition: opacity 0.15s ease !important;
+}
+
+.addon-window-btn:hover svg {
+  opacity: 1 !important;
+}

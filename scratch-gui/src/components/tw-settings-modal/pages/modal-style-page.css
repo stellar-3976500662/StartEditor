@@ -1,0 +1,481 @@
+@import "../../../css/colors.css";
+
+/* ===========================================================================
+   弹窗样式页
+   整页只有三种材质：弹窗底色、6% 前景的浅坑、1px 的发丝线。
+   不用渐变光晕，也不用大圆角卡片堆叠——预览窗口是页面上唯一「厚重」的东西。
+   =========================================================================== */
+
+.root {
+    padding-bottom: 2rem;
+}
+
+.pageHead {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.15rem;
+}
+
+.kicker {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: $text-primary-transparent;
+    font-size: 0.6rem;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+}
+
+.title {
+    margin: 0;
+    color: $text-primary;
+    font-size: 1.12rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+}
+
+.lead {
+    max-width: 44ch;
+    margin: 0.45rem 0 0;
+    color: $text-primary-transparent;
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.reset {
+    flex: 0 0 auto;
+    height: 28px;
+    padding: 0 0.8rem;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: $text-primary-transparent;
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+}
+
+.reset:hover {
+    border-color: color-mix(in srgb, $text-primary 32%, transparent);
+    background: color-mix(in srgb, $text-primary 5%, transparent);
+    color: $text-primary;
+}
+
+.reset:active {
+    background: color-mix(in srgb, $text-primary 9%, transparent);
+}
+
+/* ------------------------------- 预览窗口 -------------------------------- */
+
+.previewPanel {
+    margin-bottom: 1.4rem;
+    padding: 1rem 1.05rem 0.75rem;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 10px;
+    background: $ui-modal-inset;
+}
+
+.previewStage {
+    display: flex;
+    justify-content: center;
+    padding: 0.35rem 0 0.9rem;
+}
+
+.previewWindow {
+    width: 100%;
+    max-width: 520px;
+    overflow: hidden;
+    border: 1px solid $ui-black-transparent;
+    background: $ui-modal-background;
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.04) inset,
+        0 14px 30px -24px rgba(0, 0, 0, 0.75);
+    transition: border-radius 170ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.previewBar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px;
+    border-bottom: 1px solid $ui-black-transparent;
+    background: $ui-tertiary;
+    overflow: hidden;
+    transition: height 170ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.previewTitle {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow: hidden;
+    color: $text-primary;
+    font-size: 0.76rem;
+    font-weight: 600;
+    transition: text-align 120ms ease;
+}
+
+.previewTitleIcon {
+    flex: 0 0 auto;
+    opacity: 0.75;
+}
+
+.previewTitleText {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.previewControls {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+}
+
+.previewBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-style: normal;
+    line-height: 1;
+    user-select: none;
+}
+
+/* macOS：三颗彩色圆点，符号平时藏起来 */
+.previewControls[data-variant="macos"] .previewBtn {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    color: transparent;
+    font-size: 7px;
+}
+
+.previewControls[data-variant="macos"] .previewBtnClose {
+    background: #ff5f57;
+}
+
+.previewControls[data-variant="macos"] .previewBtnMin {
+    background: #febc2e;
+}
+
+.previewControls[data-variant="macos"] .previewBtnMax {
+    background: #28c840;
+}
+
+/* Windows 10：扁平方块，细线符号，靠右排 */
+.previewControls[data-variant="windows10"] .previewBtn {
+    order: 3;
+    width: 24px;
+    height: 18px;
+    border-radius: 0;
+    color: $text-primary-transparent;
+    font-size: 9px;
+}
+
+.previewControls[data-variant="windows10"] .previewBtnMin {
+    order: 1;
+}
+
+.previewControls[data-variant="windows10"] .previewBtnMax {
+    order: 2;
+}
+
+.previewControls[data-variant="windows10"] .previewBtnClose:hover {
+    background: #e81123;
+    color: #fff;
+}
+
+/* MistWarp：小圆角方块 + 发丝描边 */
+.previewControls[data-variant="mistwarp"] .previewBtn {
+    order: 3;
+    width: 20px;
+    height: 15px;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 4px;
+    color: $text-primary-transparent;
+    font-size: 9px;
+}
+
+.previewControls[data-variant="mistwarp"] .previewBtnMin {
+    order: 1;
+}
+
+.previewControls[data-variant="mistwarp"] .previewBtnMax {
+    order: 2;
+}
+
+.previewBody {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 12px 12px 10px;
+    background: $ui-modal-background;
+    transition: border-radius 170ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.previewLine {
+    display: block;
+    height: 7px;
+    border-radius: 4px;
+    background: color-mix(in srgb, $text-primary 9%, transparent);
+}
+
+.previewActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.previewPill {
+    padding: 3px 10px;
+    border-radius: 5px;
+    font-size: 0.6rem;
+    line-height: 1.5;
+}
+
+.previewGhost {
+    border: 1px solid $ui-black-transparent;
+    color: $text-primary-transparent;
+}
+
+.previewPrimary {
+    background: $looks-secondary;
+    color: #fff;
+    opacity: 0.92;
+}
+
+.readout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.95rem;
+    padding-top: 0.6rem;
+    border-top: 1px dashed $ui-black-transparent;
+    color: $text-primary-transparent;
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.readout b {
+    color: $text-primary;
+    font-weight: 600;
+}
+
+/* -------------------------------- 分区 ---------------------------------- */
+
+.block {
+    margin-bottom: 1.35rem;
+}
+
+.blockHead {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    margin-bottom: 0.65rem;
+}
+
+.blockIndex {
+    color: $text-primary-transparent;
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    font-variant-numeric: tabular-nums;
+}
+
+.blockTitle {
+    margin: 0;
+    color: $text-primary;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.blockHint {
+    margin-left: auto;
+    color: $text-primary-transparent;
+    font-size: 0.66rem;
+}
+
+/* ------------------------------ 窗口样式 --------------------------------- */
+
+.styleGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.55rem;
+}
+
+.styleCard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.4rem 0.4rem 0.45rem;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 9px;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.styleCard:hover {
+    background: color-mix(in srgb, $text-primary 5%, transparent);
+}
+
+.styleCardSelected {
+    border-color: color-mix(in srgb, $looks-secondary 70%, transparent);
+    background: color-mix(in srgb, $looks-secondary 8%, transparent);
+}
+
+.styleCardPreview {
+    display: block;
+    overflow: hidden;
+    border-radius: 6px;
+    background: $ui-modal-background;
+}
+
+.styleCardLabel {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding-left: 0.15rem;
+    color: $text-primary;
+    font-size: 0.72rem;
+}
+
+.styleCardLabel::before {
+    width: 6px;
+    height: 6px;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 50%;
+    content: "";
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.styleCardSelected .styleCardLabel::before {
+    border-color: $looks-secondary;
+    background: $looks-secondary;
+}
+
+/* -------------------------------- 滑条 ---------------------------------- */
+
+.field {
+    padding: 0.6rem 0.8rem 0.55rem;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 9px;
+    background: $ui-modal-inset;
+}
+
+.field + .field {
+    margin-top: 0.5rem;
+}
+
+.fieldHead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+}
+
+.fieldLabel {
+    color: $text-primary;
+    font-size: 0.76rem;
+    font-weight: 500;
+}
+
+.fieldValue {
+    color: $text-primary-transparent;
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.fieldValue b {
+    margin-right: 1px;
+    color: $text-primary;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.fieldHint {
+    color: $text-primary-transparent;
+    font-size: 0.64rem;
+}
+
+.slider {
+    display: block;
+    width: 100%;
+}
+
+.scale {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.1rem;
+    color: $text-primary-transparent;
+    font-size: 0.62rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ----------------------------- 分段选择器 -------------------------------- */
+
+.segmented {
+    position: relative;
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    padding: 3px;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 10px;
+    background: $ui-tertiary;
+}
+
+.segmentedThumb {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / var(--se-count, 2));
+    border-radius: 7px;
+    background: $ui-modal-background;
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.14),
+        0 0 0 1px color-mix(in srgb, $text-primary 6%, transparent);
+    transform: translateX(calc(var(--se-index, 0) * 100%));
+    transition: transform 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.segment {
+    position: relative;
+    z-index: 1;
+    height: 26px;
+    border: 0;
+    background: transparent;
+    color: $text-primary-transparent;
+    font-size: 0.74rem;
+    cursor: pointer;
+    transition: color 160ms ease;
+}
+
+.segment:hover {
+    color: $text-primary;
+}
+
+.segmentActive {
+    color: $text-primary;
+    font-weight: 600;
+}
+
+/* -------------------------------- 页脚 ---------------------------------- */
+
+.footnote {
+    margin: 0.1rem 0 0;
+    color: $text-primary-transparent;
+    font-size: 0.66rem;
+    line-height: 1.5;
+}

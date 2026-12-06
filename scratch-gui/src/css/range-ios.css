@@ -1,0 +1,88 @@
+/*
+ * iOS 风格滑块（全局）
+ * ---------------------------------------------------------------------------
+ * Scratch 里 range 输入散落在设置面板、主题编辑器、监视器（音量/亮度）等处，
+ * 各自带一套碎片样式，长得都不一样。这里统一成 iOS 的形态：
+ *   - 4px 细轨道，圆角
+ *   - 已滑过的部分填绿，未滑过的部分是半透明灰
+ *   - 白色圆形滑块 + 柔和投影
+ *
+ * 填充比例没法只靠 CSS 算出来（Chromium 的 range 不支持自动填充），
+ * 由 lib/range-fill.js 在 input 事件里写 --se-range-p，默认 50%。
+ */
+
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 22px;
+    margin: 0;
+    background: transparent;
+    outline: none;
+    cursor: pointer;
+    --se-range-p: 50%;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(
+        to right,
+        #34c759 0,
+        #34c759 var(--se-range-p),
+        rgba(120, 120, 128, 0.28) var(--se-range-p),
+        rgba(120, 120, 128, 0.28) 100%
+    );
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -8px;
+    border: 0;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow:
+        0 1px 4px rgba(0, 0, 0, 0.28),
+        0 0 0 0.5px rgba(0, 0, 0, 0.06);
+    cursor: pointer;
+    transition: transform 0.15s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+input[type="range"]:active::-webkit-slider-thumb {
+    transform: scale(1.08);
+}
+
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+    box-shadow:
+        0 1px 4px rgba(0, 0, 0, 0.28),
+        0 0 0 4px rgba(52, 199, 89, 0.28);
+}
+
+input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(120, 120, 128, 0.28);
+    border: 0;
+}
+
+input[type="range"]::-moz-range-progress {
+    height: 4px;
+    border-radius: 2px;
+    background: #34c759;
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border: 0;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+}
+
+input[type="range"]::-moz-focus-outer {
+    border: 0;
+}

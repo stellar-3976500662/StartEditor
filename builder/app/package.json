@@ -1,0 +1,37 @@
+{
+  "name": "start-editor-builder",
+  "version": "1.0.0",
+  "description": "Start Editor 一键构建器（图形化外壳）",
+  "main": "main.js",
+  "author": "Start Editor",
+  "license": "MIT",
+  "private": true,
+  "build": {
+    "appId": "org.starteditor.builder",
+    "productName": "Start Editor 构建器",
+    "electronVersion": "43.9.1",
+    "directories": {
+      "output": "dist-build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "icon.ico"
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "Start Editor 构建器.${ext}"
+    },
+    "portable": {
+      "artifactName": "Start Editor 构建器.${ext}",
+      "unpackDirName": "StartEditorBuilder"
+    }
+  }
+}

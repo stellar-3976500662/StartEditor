@@ -1,0 +1,21 @@
+{
+  "short_name": "Start Editor",
+  "name": "Start Editor",
+  "description": "A powerful Scratch mod with advanced features and optimizations.",
+  "icons": [
+    {
+      "src": "images/192.png",
+      "type": "image/png",
+      "sizes": "256x256"
+    },
+    {
+      "src": "images/512.png",
+      "type": "image/png",
+      "sizes": "256x256"
+    }
+  ],
+  "start_url": "editor",
+  "background_color": "#333333",
+  "display": "standalone",
+  "theme_color": "#333333"
+}

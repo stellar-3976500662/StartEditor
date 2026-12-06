@@ -1,0 +1,613 @@
+/* Find Bar styles.
+ * This file is a CSS module; all selectors are explicitly global.
+ */
+
+/* Scratch Addons editor-theme3 compatibility (copied, but kept global) */
+:global(.sa-block-color) {
+    --sa-block-colored-background: var(--sa-block-background-primary);
+    --sa-block-colored-background-secondary: var(--sa-block-field-background);
+    --sa-block-bright-background: var(--sa-block-background-primary);
+    --sa-block-text: var(--editorTheme3-blockText, white);
+    --sa-block-gray-text: white;
+    --sa-block-colored-text: var(--sa-block-background-primary);
+    --sa-block-text-on-bright-background: var(--editorTheme3-blockText, white);
+    --sa-block-input-color: var(--editorTheme3-inputColor, white);
+    --sa-block-input-text: var(--editorTheme3-inputColor-text, #575e75);
+}
+
+:global(.sa-block-color-motion) {
+    --sa-block-background-primary: var(--editorTheme3-motion-primary, #4c97ff);
+    --sa-block-background-secondary: var(--editorTheme3-motion-secondary, #4280d7);
+    --sa-block-background-tertiary: var(--editorTheme3-motion-tertiary, #3373cc);
+    --sa-block-field-background: var(--editorTheme3-motion-field, #3373cc);
+}
+
+:global(.sa-block-color-looks) {
+    --sa-block-background-primary: var(--editorTheme3-looks-primary, #9966ff);
+    --sa-block-background-secondary: var(--editorTheme3-looks-secondary, #855cd6);
+    --sa-block-background-tertiary: var(--editorTheme3-looks-tertiary, #774dcb);
+    --sa-block-field-background: var(--editorTheme3-looks-field, #774dcb);
+}
+
+:global(.sa-block-color-sounds) {
+    --sa-block-background-primary: var(--editorTheme3-sounds-primary, #cf63cf);
+    --sa-block-background-secondary: var(--editorTheme3-sounds-secondary, #c94fc9);
+    --sa-block-background-tertiary: var(--editorTheme3-sounds-tertiary, #bd42bd);
+    --sa-block-field-background: var(--editorTheme3-sounds-field, #bd42bd);
+}
+
+:global(.sa-block-color-events) {
+    --sa-block-background-primary: var(--editorTheme3-event-primary, #ffbf00);
+    --sa-block-background-secondary: var(--editorTheme3-event-secondary, #e6ac00);
+    --sa-block-background-tertiary: var(--editorTheme3-event-tertiary, #cc9900);
+    --sa-block-field-background: var(--editorTheme3-event-field, #cc9900);
+}
+
+:global(.sa-block-color-control) {
+    --sa-block-background-primary: var(--editorTheme3-control-primary, #ffab19);
+    --sa-block-background-secondary: var(--editorTheme3-control-secondary, #ec9c13);
+    --sa-block-background-tertiary: var(--editorTheme3-control-tertiary, #cf8b17);
+    --sa-block-field-background: var(--editorTheme3-control-field, #cf8b17);
+}
+
+:global(.sa-block-color-sensing) {
+    --sa-block-background-primary: var(--editorTheme3-sensing-primary, #5cb1d6);
+    --sa-block-background-secondary: var(--editorTheme3-sensing-secondary, #47a8d1);
+    --sa-block-background-tertiary: var(--editorTheme3-sensing-tertiary, #2e8eb8);
+    --sa-block-field-background: var(--editorTheme3-sensing-field, #2e8eb8);
+}
+
+:global(.sa-block-color-operators) {
+    --sa-block-background-primary: var(--editorTheme3-operators-primary, #59c059);
+    --sa-block-background-secondary: var(--editorTheme3-operators-secondary, #46b946);
+    --sa-block-background-tertiary: var(--editorTheme3-operators-tertiary, #389438);
+    --sa-block-field-background: var(--editorTheme3-operators-field, #389438);
+}
+
+:global(.sa-block-color-data) {
+    --sa-block-background-primary: var(--editorTheme3-data-primary, #ff8c1a);
+    --sa-block-background-secondary: var(--editorTheme3-data-secondary, #ff8000);
+    --sa-block-background-tertiary: var(--editorTheme3-data-tertiary, #db6e00);
+    --sa-block-field-background: var(--editorTheme3-data-field, #db6e00);
+}
+
+:global(.sa-block-color-data-lists),
+:global(.sa-block-color-list) {
+    --sa-block-background-primary: var(--editorTheme3-data_lists-primary, #ff661a);
+    --sa-block-background-secondary: var(--editorTheme3-data_lists-secondary, #ff5500);
+    --sa-block-background-tertiary: var(--editorTheme3-data_lists-tertiary, #e64d00);
+    --sa-block-field-background: var(--editorTheme3-data_lists-field, #e64d00);
+}
+
+:global(.sa-block-color-more),
+:global(.sa-block-color-null) {
+    --sa-block-background-primary: var(--editorTheme3-more-primary, #ff6680);
+    --sa-block-background-secondary: var(--editorTheme3-more-secondary, #ff4d6a);
+    --sa-block-background-tertiary: var(--editorTheme3-more-tertiary, #ff3355);
+    --sa-block-field-background: var(--editorTheme3-more-field, #ff3355);
+}
+
+/* Find bar
+   -------------------------------------------------------------------------
+   工作区导航在左侧竖直导轨上，查找条就钉在导轨顶端：
+   收起态只是一个和「代码 / 造型 / 声音」按钮同尺寸的放大镜，点一下向右滑出面板。
+   尺寸对齐：导轨宽 4.5rem、左右内边距 0.4rem → 按钮内宽 3.7rem、高 3.35rem
+   （和 .tab 的 min-height 一致），视觉重量才跟工作区按钮站在一起。
+
+   背景统一：面板、输入框、右侧三个开关共用同一块底。输入框自身全透明、
+   无边框，焦点环画在整条面板上——不会再出现「输入框一块白、按钮另一块白」
+   以及输入框圆角处透出底色的接缝。 */
+:global(.sa-find-bar) {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    white-space: nowrap;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    position: absolute;
+    top: 0.32rem;
+    left: 0.4rem;
+    width: 3.7rem;
+    height: 3.35rem;
+    margin: 0;
+    padding: 0;
+    gap: 0;
+    z-index: 480;
+    border-radius: 0.6rem;
+    border: 1px solid transparent;
+    background-color: transparent;
+    box-shadow: none;
+    cursor: pointer;
+    /* 展开 / 收起走同一套缓动：宽度 + 横向位移 + 底色 */
+    transition:
+        width 0.28s cubic-bezier(0.22, 1.14, 0.36, 1),
+        left 0.28s cubic-bezier(0.22, 1.14, 0.36, 1),
+        padding 0.28s cubic-bezier(0.22, 1.14, 0.36, 1),
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.18s ease;
+}
+
+:global(.sa-find-bar:hover) {
+    background-color: var(--ui-black-transparent, rgba(0, 0, 0, 0.06));
+    border-color: var(--ui-black-transparent, rgba(0, 0, 0, 0.06));
+}
+
+/* 收起态：一块和导轨按钮同尺寸的浅底放大镜 */
+:global(.sa-find-bar:not(.mw-find-expanded)) {
+    background-color: var(--ui-tertiary, #eef1f5);
+    border-color: var(--ui-black-transparent, rgba(0, 0, 0, 0.06));
+}
+
+:global(.sa-find-bar:not(.mw-find-expanded) .sa-find-wrapper) {
+    position: static;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 收起态的放大镜铺满整个按钮：以前它只有 16×16，点偏一点就没反应 */
+:global(.sa-find-bar:not(.mw-find-expanded) .sa-find-icon) {
+    position: absolute;
+    inset: 0;
+    transform: none;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+    cursor: pointer;
+    color: var(--text-primary, #575e75);
+    border-radius: 0.55rem;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+:global(.sa-find-bar:not(.mw-find-expanded) .sa-find-icon:hover) {
+    background-color: var(--ui-black-transparent, rgba(0, 0, 0, 0.05));
+    color: var(--looks-secondary, #4c97ff);
+}
+
+:global(.sa-find-bar:not(.mw-find-expanded) .sa-find-icon svg) {
+    width: 17px;
+    height: 17px;
+}
+
+:global(.sa-find-bar:not(.mw-find-expanded) .sa-find-dropdown-out),
+:global(.sa-find-bar:not(.mw-find-expanded) .sa-hidden-modifiers),
+:global(.sa-find-bar:not(.mw-find-expanded) .sa-find-stats),
+:global(.sa-find-bar:not(.mw-find-expanded) .sa-find-close) {
+    display: none;
+}
+
+/* 展开态：向右铺开成一整块搜索面板 */
+:global(.sa-find-bar.mw-find-expanded) {
+    width: 21rem;
+    height: 2.9rem;
+    left: calc(100% + 0.25rem);
+    top: 0.32rem;
+    padding: 0 0.32rem;
+    gap: 0;
+    justify-content: flex-start;
+    background-color: var(--ui-modal-background, #ffffff);
+    border-color: var(--ui-black-transparent, rgba(0, 0, 0, 0.12));
+    box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.16),
+        0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* 焦点环画在整条面板上，输入框自己不再画框 */
+:global(.sa-find-bar.mw-find-expanded:focus-within) {
+    border-color: var(--looks-secondary, #4c97ff);
+    box-shadow:
+        0 0 0 3px var(--looks-transparent, rgba(76, 151, 255, 0.22)),
+        0 10px 26px rgba(0, 0, 0, 0.16);
+}
+
+/* 导轨顶部给放大镜留出位置，按钮不会压住第一个工作区标签 */
+:global([class*="gui_tab-list_"]) {
+    padding-top: 4.05rem !important;
+}
+
+/* 容器不参与导轨的纵向排布：绝对定位成一条零高度带，只当定位参考用。
+   以前它是 flex:1 1 auto，会在竖导轨里抢走一大段高度。 */
+:global(.mw-native-find-bar-container) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow: visible;
+    pointer-events: none;
+}
+
+:global(.mw-native-find-bar-container > .sa-find-bar) {
+    pointer-events: auto;
+}
+
+:global(.sa-find-bar[hidden]) {
+    display: none !important;
+}
+
+:global(.sa-find-wrapper) {
+    overflow: visible;
+    position: relative;
+    flex: 1 1 auto;
+    max-width: none;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+:global(.sa-find-dropdown-out) {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    width: auto;
+    position: relative;
+    height: 100%;
+    min-width: 0;
+}
+
+:global(.sa-find-input-wrap) {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    position: relative;
+}
+
+:global(.sa-hidden-modifiers) {
+    display: none;
+}
+
+/* 输入框只负责“写字”，不负责“画底”：背景、边框、圆角全部交给外层面板，
+   这样输入框和右侧按钮之间不会出现第二块白底和一条接缝。 */
+:global(.sa-find-input) {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box !important;
+    margin: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 0.75rem;
+    padding: 0 0.2rem 0 1.9rem;
+    color: var(--text-primary, #575e75);
+}
+
+:global(.sa-find-input::placeholder) {
+    color: var(--text-primary-transparent, rgba(87, 94, 117, 0.55));
+}
+
+:global(.sa-find-input:focus) {
+    background: transparent !important;
+    color: var(--text-primary, #575e75);
+    box-shadow: none !important;
+    outline: none;
+}
+
+:global(.sa-find-dropdown) {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    width: 100%;
+    padding: 0.2em 0;
+    font-size: 0.75rem;
+    line-height: 1;
+    overflow-y: auto;
+    min-height: 128px;
+    max-height: 65vh;
+    user-select: none;
+    background-color: var(--ui-modal-background);
+    box-shadow: 0px 4px 8px 1px rgba(0, 0, 0, 0.2);
+    border-radius: 6px;
+    z-index: 1000;
+    outline: 1px solid var(--ui-black-transparent);
+}
+
+/* 导轨是固定宽度的竖直条，查找条用绝对定位浮出，不再改它的宽度 */
+:global([class*="gui_tab-list_"]) {
+    position: relative;
+}
+
+:global([class*="gui_tab_"]) {
+    flex-grow: 0;
+}
+
+:global(.sa-find-dropdown-out.visible > .sa-find-dropdown) {
+    display: block;
+}
+
+:global(.sa-find-dropdown > li) {
+    display: block;
+    padding: 0.5em 0.3em;
+    white-space: nowrap;
+    margin: 0;
+    font-weight: bold;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+
+/* Rows the find bar draws as real blocks, using the same renderer as the middle click popup.
+   The block brings its own colours and typography, so these rows only keep the layout. */
+:global(.sa-find-dropdown > li.sa-find-block-row) {
+    /* The find bar shows and hides rows with an inline `display`, which no stylesheet rule here can
+       win against, so the row stays a block and the counter is anchored to it with position
+       instead of being laid out as a flex item. */
+    position: relative;
+    padding: 0.35em 0.3em;
+    font-weight: normal;
+    text-overflow: clip;
+}
+
+:global(.sa-find-dropdown > li.sa-find-block-row::before) {
+    content: none;
+}
+
+:global(.sa-find-dropdown > li.sa-find-block-row > .sa-find-block-preview) {
+    display: block;
+    max-width: 100%;
+}
+
+/* Keeps the match counter on the block's line, at the right hand end of the row, instead of
+   letting it wrap onto a line of its own below the block. */
+:global(.sa-find-dropdown > li.sa-find-block-row > .sa-find-carousel) {
+    top: 0;
+    bottom: 0;
+    right: 0.3em;
+    display: flex;
+    align-items: center;
+}
+
+/* The frosted glass theme paints this row for every li, see [S-3] in lib/bl-frosted-glass.js. */
+:global(.sa-find-dropdown > li.sa-find-block-row:hover),
+:global(.sa-find-dropdown > li.sa-find-block-row.sel) {
+    background-color: var(--ui-tertiary, rgba(0, 0, 0, 0.08));
+}
+
+:global(.sa-find-code-result) {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-weight: normal !important;
+    color: var(--text-primary, #575e75);
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+:global(.sa-find-code-result:hover),
+:global(.sa-find-code-result.sel) {
+    background: var(--ui-tertiary, #d9e3f2);
+}
+
+:global(.sa-find-code-where) {
+    flex: 0 0 auto;
+    opacity: 0.7;
+    font-size: 0.9em;
+}
+
+:global(.sa-find-code-preview) {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+:global(.sa-find-dropdown > li > b) {
+    background-color: #aaffaa;
+    color: black;
+}
+
+:global(.sa-find-dropdown > li:hover),
+:global(.sa-find-dropdown > li.sel) {
+    color: var(--sa-block-text-on-bright-background);
+    cursor: pointer;
+}
+
+:global(.sa-find-dropdown > li::before) {
+    content: "\25CF ";
+}
+
+/* 展开态：放大镜嵌在输入框左边，只当装饰与“点它收起”的开关 */
+:global(.sa-find-icon) {
+    position: absolute;
+    left: 0.62rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-primary-transparent, rgba(87, 94, 117, 0.7));
+    z-index: 5;
+}
+
+:global(.sa-find-icon svg) {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+    display: block;
+}
+
+:global(.sa-find-stats) {
+    flex: 0 0 auto;
+    padding-right: 0.1rem;
+    color: var(--text-primary-transparent, rgba(87, 94, 117, 0.65));
+    font-size: 0.66rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+:global(.sa-find-dropdown .sa-block-color) {
+    color: var(--sa-block-colored-text);
+}
+
+:global(.sa-find-dropdown .sa-block-color:hover),
+:global(.sa-find-dropdown .sa-block-color.sel) {
+    background-color: var(--sa-block-bright-background);
+}
+
+:global(.sa-find-dropdown .sa-find-flag) {
+    /* The green flag hat is an Events block, so use the events category
+       colour instead of the operators green. */
+    color: var(--events-primary, var(--editorTheme3-events-primary, #ffab19));
+}
+
+:global(.sa-find-dropdown .sa-find-flag:hover),
+:global(.sa-find-dropdown .sa-find-flag.sel) {
+    background-color: var(--events-primary, var(--editorTheme3-events-primary, #ffab19));
+    color: var(--sa-block-text-on-bright-background);
+}
+
+:global(.sa-find-opcode) {
+    display: inline-block;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+}
+
+:global(.sa-find-carousel) {
+    font-weight: normal;
+    position: absolute;
+    right: 0;
+    white-space: nowrap;
+    background-color: inherit;
+    z-index: 1;
+    padding: 0;
+}
+
+:global(.sa-find-carousel-control) {
+    padding: 0 6px;
+}
+
+:global(.sa-find-carousel-control:hover) {
+    color: #ffff80;
+}
+
+/* 右侧三个开关：透明底，只靠一条细分隔线跟输入框分开，整块面板仍是一张底 */
+:global(.sa-find-controls) {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: 0 0 auto;
+    height: 100%;
+    padding-left: 0.32rem;
+    margin-left: 0.1rem;
+    box-shadow: inset 1px 0 0 var(--ui-black-transparent, rgba(0, 0, 0, 0.1));
+    background: transparent;
+}
+
+:global(.sa-find-toggle) {
+    min-width: 26px;
+    height: 24px;
+    padding: 0 5px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-primary-transparent, rgba(87, 94, 117, 0.75));
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+:global(.sa-find-toggle:hover) {
+    background: var(--ui-black-transparent, rgba(0, 0, 0, 0.07));
+    border-color: transparent;
+    color: var(--text-primary, #575e75);
+}
+
+:global(.sa-find-toggle-active) {
+    background: var(--looks-secondary, #4c97ff);
+    color: white;
+    border-color: var(--looks-secondary, #4c97ff);
+}
+
+
+
+@media (max-width: 1200px) {
+    :global(.sa-find-bar.mw-find-expanded) {
+        width: 18.5rem;
+    }
+
+    :global(.sa-find-wrapper) {
+        min-width: 0;
+    }
+
+    :global(.sa-find-controls) {
+        gap: 1px;
+    }
+
+    :global(.sa-find-toggle) {
+        min-width: 24px;
+        height: 22px;
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 768px) {
+    :global(.sa-find-controls) {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+    }
+
+    :global(.sa-find-toggle) {
+        min-width: 26px;
+        height: 24px;
+    }
+}
+
+@media only screen and (max-width: 900px) {
+    :global(.mw-native-find-bar:not(.mw-find-expanded)) {
+        display: none;
+    }
+
+    :global(.mw-native-find-bar.mw-find-expanded) {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        box-sizing: border-box;
+        width: 100%;
+        margin: 0;
+        padding: 6px 8px;
+        background: var(--ui-primary);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    :global(.mw-native-find-bar.mw-find-expanded .sa-find-wrapper) {
+        max-width: none;
+        width: 100%;
+        flex: 1;
+    }
+
+    :global(.mw-native-find-bar.mw-find-expanded .sa-find-dropdown-out) {
+        display: block;
+        flex: 1;
+    }
+}

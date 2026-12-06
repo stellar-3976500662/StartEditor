@@ -1,0 +1,173 @@
+@import "../../css/colors.css";
+@import "../../css/units.css";
+@import "../../css/default-colors.css";
+@import "../../css/z-index.css";
+
+.stage {
+    display: block;
+
+    border-radius: $space;
+    border: $stage-standard-border-width solid $ui-black-transparent;
+    overflow: hidden;
+
+    background-color: transparent;
+
+    touch-action: none;
+
+    box-sizing: content-box !important;
+
+    position: relative;
+
+    color-scheme: light;
+    color: $text-primary-default;
+
+    /* 宽高日常由拖拽分栏实时驱动，不能无条件加过渡，否则拖动会粘手。
+       只有在 body 上打了 se-stage-resizing 标记（舞台尺寸档位切换的那 320ms）
+       才补上过渡，小舞台 / 大舞台 / 全屏之间切换才有连续的缩放感。 */
+}
+
+/* 尺寸档位切换时的补间：舞台外框和画布一起过渡，避免画布先跳、边框后跟 */
+:global(body.se-stage-resizing) .stage {
+    transition:
+        width 300ms cubic-bezier(0.22, 1.06, 0.36, 1),
+        height 300ms cubic-bezier(0.22, 1.06, 0.36, 1);
+}
+
+:global(body.se-stage-resizing) .stage canvas {
+    transition:
+        width 300ms cubic-bezier(0.22, 1.06, 0.36, 1),
+        height 300ms cubic-bezier(0.22, 1.06, 0.36, 1);
+}
+
+.stage.full-screen {
+    border: $stage-full-screen-border-width solid $ui-black-transparent;
+}
+
+.with-color-picker {
+    cursor: none;
+    z-index: $z-index-stage-with-color-picker;
+}
+
+/* Extensions such as Mouse Cursor set an inline cursor on the stage canvas.
+   The color picker hides the cursor through the wrapper above, so the inline
+   value must not win while picking colors. */
+.with-color-picker canvas {
+    cursor: none !important;
+}
+
+.color-picker-background {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.55);
+    display: block;
+    z-index: $z-index-stage-color-picker-background;
+    top: 0;
+    left: 0;
+}
+
+.stage-wrapper {
+    position: relative;
+}
+
+/* we want stage overlays to all be positioned in the same spot as the stage, but can't put them inside the border
+because we want their overflow to be visible, and the bordered element must have overflow: hidden set so that the
+stage doesn't "spill" out from under its rounded corners. instead, shift these over by the border width. */
+.stage-overlays {
+    position: absolute;
+    top: $stage-standard-border-width;
+    left: $stage-standard-border-width;
+
+    pointer-events: none;
+}
+
+.stage-overlays.full-screen {
+    top: $stage-full-screen-border-width;
+    left: $stage-full-screen-border-width;
+}
+
+.monitor-wrapper,
+.frame-wrapper,
+.green-flag-overlay-wrapper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+.dragging-sprite {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: $z-index-dragging-sprite;
+    filter: drop-shadow(5px 5px 5px $ui-black-transparent-default);
+}
+
+.stage-bottom-wrapper {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.mic-indicator {
+    transform-origin: bottom right;
+    z-index: $z-index-stage-indicator;
+    pointer-events: none;
+    align-self: flex-end;
+}
+
+.question-wrapper {
+    z-index: $z-index-stage-question;
+    pointer-events: auto;
+}
+
+.frame {
+    background: $looks-transparent;
+    border: 2px solid $looks-secondary;
+    border-radius: 0.5rem;
+    animation-name: flash;
+    animation-duration: 0.75s;
+    animation-fill-mode: forwards; /* Leave at 0 opacity after animation */
+}
+
+.green-flag-overlay-wrapper {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0,0,0,0.25);
+    border-radius: 0.5rem;
+    pointer-events: all;
+    cursor: pointer;
+}
+
+.green-flag-overlay {
+    padding: 1rem;
+    border-radius: 100%;
+    background: rgba(255,255,255,0.75);
+    border: 3px solid $ui-white-default;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    width: 5rem;
+    height: 5rem;
+}
+
+.green-flag-overlay > img {
+    width: 100%;
+    object-fit: contain;
+}
+
+
+
+@keyframes flash {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+}

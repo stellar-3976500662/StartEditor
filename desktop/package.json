@@ -1,0 +1,272 @@
+{
+  "name": "bilup-desktop",
+  "description": "TurboWarp mod with Chinese translations and live collaboration.",
+  "version": "1.0.1",
+  "license": "GPL-3.0",
+  "author": {
+    "email": "support@bilup.org",
+    "name": "Bilup"
+  },
+  "type": "commonjs",
+  "scripts": {
+    "fetch": "node scripts/prepare-microbit-hex.mjs && node scripts/patch-scratch-gui-settings.mjs && node scripts/check-scratch-gui-integrity.mjs && node scripts/download-library-files.mjs && node scripts/download-packager.mjs && node scripts/prepare-extensions.mjs && node scripts/prepare-bilup-extensions.mjs && node scripts/prepare-mw-extensions.mjs && node scripts/prepare-sp-extensions.mjs && node scripts/check-asset-manifest.mjs && node scripts/check-packager.mjs",
+    "assets:lock": "node scripts/generate-asset-manifest.mjs",
+    "webpack:compile": "webpack",
+    "webpack:watch": "webpack --watch",
+    "webpack:prod": "cross-env NODE_ENV=production webpack",
+    "electron:start": "electron src-main/entrypoint.js",
+    "electron:package:dir": "electron-builder --dir",
+    "deploy": "node scripts/deploy.mjs",
+    "deploy:watch": "node scripts/deploy.mjs --watch",
+    "size:report": "node scripts/report-bundle-size.mjs",
+    "assets:optimize": "node scripts/optimize-library-assets.mjs"
+  },
+  "dependencies": {
+    "semver": "^7.7.3"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.28.4",
+    "@babel/preset-env": "^7.12.16",
+    "@babel/preset-react": "^7.13.13",
+    "@bilup/extensions": "file:../bilup-extensions",
+    "@bilup/scratch-l10n": "file:../scratch-l10n",
+    "@electron/fuses": "^2.0.0",
+    "@turbowarp/extensions": "file:../turbowarp-extensions",
+    "@turbowarp/scratch-svg-renderer": "^1.1.0",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "adm-zip": "^0.5.16",
+    "autoprefixer": "^9.8.8",
+    "babel-loader": "^8.4.1",
+    "copy-webpack-plugin": "^6.4.1",
+    "cross-env": "^10.1.0",
+    "css-loader": "^1.0.1",
+    "electron": "^43.8.4",
+    "electron-builder": "^26.18.0",
+    "file-loader": "^6.2.0",
+    "jszip": "^3.10.1",
+    "less": "^4.1.0",
+    "less-loader": "^7.3.0",
+    "mammoth": "^1.6.0",
+    "nanoid": "^3.3.0",
+    "postcss": "^8.4.13",
+    "postcss-import": "^14.0.0",
+    "postcss-loader": "^4.2.0",
+    "postcss-simple-vars": "^6.0.3",
+    "react": "^16.14.0",
+    "react-dom": "^16.14.0",
+    "react-intl": "2.9.0",
+    "react-markdown": "^8.0.0",
+    "react-redux": "^5.0.7",
+    "react-router": "^6.30.4",
+    "react-router-dom": "^6.30.4",
+    "redux": "^3.7.2",
+    "remark-gfm": "^2.0.0",
+    "scheduler": "0.19.1",
+    "scratch-gui": "file:../scratch-gui",
+    "style-loader": "^0.23.0",
+    "ts-loader": "^8.4.0",
+    "typescript": "^4.9.0",
+    "url-loader": "^4.1.1",
+    "webpack": "4.47.0",
+    "webpack-cli": "^4.10.0",
+    "xlsx": "^0.18.5"
+  },
+  "overrides": {
+    "webpack@4.47.0": {
+      "terser-webpack-plugin": "^4.2.3"
+    }
+  },
+  "homepage": "https://desktop.bilup.org/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Bilup/desktop.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Bilup/desktop/issues",
+    "email": "support@bilup.org"
+  },
+  "main": "./src-main/entrypoint.js",
+  "build": {
+    "appId": "org.starteditor.desktop",
+    "productName": "Start Editor",
+    "electronLanguages": [
+      "en-US",
+      "zh-CN"
+    ],
+    "files": [
+      "node_modules/**/*",
+      "src-main/**/*",
+      "src-preload/**/*",
+      "src-renderer/**/*",
+      "dist-renderer-webpack/**/*",
+      "dist-library-files/**/*",
+      "dist-extensions/**/*",
+      "dist-bilup-extensions/**/*",
+      "dist-astra-extensions/**/*",
+      "dist-mw-extensions/**/*",
+      "dist-sp-extensions/**/*",
+      "!**/*.map",
+      "!**/*.d.ts"
+    ],
+    "extraResources": [
+      {
+        "from": "art/icon.png",
+        "to": "icon.png"
+      },
+      {
+        "from": "art/icon.svg",
+        "to": "icon.svg"
+      }
+    ],
+    "win": {
+      "artifactName": "${productName} Portable ${version} ${arch}.${ext}",
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": "x64"
+        },
+        {
+          "target": "portable",
+          "arch": "x64"
+        }
+      ]
+    },
+    "appx": {
+      "artifactName": "Start Editor-Appx-${version}-${arch}.${ext}",
+      "applicationId": "StartEditor",
+      "displayName": "Start Editor",
+      "identityName": "RyaninCn11.Bilup",
+      "publisher": "CN=68DB998A-9108-48E9-BAD6-416DA5DB2F35",
+      "publisherDisplayName": "RyaninCn11",
+      "backgroundColor": "#75c1c4",
+      "showNameOnTiles": true,
+      "languages": [
+        "en-US",
+        "zh-cn"
+      ]
+    },
+    "nsis": {
+      "differentialPackage": false,
+      "artifactName": "Start Editor setup.${ext}",
+      "oneClick": false,
+      "deleteAppDataOnUninstall": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "artifactName": "${productName}-Setup-${version}.${ext}",
+      "icon": "build/icon.icns",
+      "category": "public.app-category.education",
+      "darkModeSupport": true,
+      "gatekeeperAssess": false,
+      "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "LSMultipleInstancesProhibited": true,
+        "NSCameraUsageDescription": "This app requires camera access when using the video sensing or face sensing blocks.",
+        "NSMicrophoneUsageDescription": "This app requires microphone access when recording sounds or detecting loudness.",
+        "NSLocationWhenInUseUsageDescription": "This app requires location access when using the location sensing blocks."
+      },
+      "target": [
+        {
+          "arch": "universal",
+          "target": "dmg"
+        }
+      ]
+    },
+    "mas": {
+      "hardenedRuntime": false,
+      "entitlements": "build/entitlements.mas.plist",
+      "entitlementsInherit": "build/entitlements.mas.inherit.plist",
+      "provisioningProfile": "build/distribution.provisionprofile"
+    },
+    "masDev": {
+      "type": "development",
+      "provisioningProfile": "build/development.provisionprofile"
+    },
+    "linux": {
+      "executableName": "Bilup-desktop",
+      "artifactName": "${productName}-${os}-${arch}-${version}.${ext}",
+      "icon": "./build/",
+      "synopsis": "Mod of TurboWarp with total Chinese translations and live collaboration.",
+      "description": "Bilup is a TurboWarp mod with total Chinese translations and live collaboration.",
+      "category": "Development",
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "Bilup-desktop",
+          "Keywords": "scratch;"
+        }
+      },
+      "extraFiles": [
+        "linux-files"
+      ],
+      "target": [
+        {
+          "target": "deb"
+        },
+        {
+          "target": "appimage"
+        },
+        {
+          "target": "tar.gz"
+        }
+      ]
+    },
+    "snap": {
+      "summary": "TurboWarp mod with Chinese translations and live collaboration.",
+      "allowNativeWayland": false,
+      "executableArgs": [
+        "--ozone-platform=x11"
+      ],
+      "plugs": [
+        "default",
+        "camera",
+        "audio-record",
+        "joystick",
+        "removable-media"
+      ]
+    },
+    "appImage": {
+      "license": null
+    },
+    "fileAssociations": [
+      {
+        "ext": "sb3",
+        "name": "Scratch 3 Project",
+        "description": "Scratch 3 Project",
+        "role": "Editor",
+        "mimeType": "application/x.scratch.sb3"
+      },
+      {
+        "ext": "sb2",
+        "name": "Scratch 2 Project",
+        "description": "Scratch 2 Project",
+        "role": "Editor",
+        "mimeType": "application/x.scratch.sb2"
+      },
+      {
+        "ext": "sb",
+        "name": "Scratch 1 Project",
+        "description": "Scratch 1 Project",
+        "role": "Editor",
+        "mimeType": "application/x.scratch.sb"
+      }
+    ]
+  },
+  "resolutions": {
+    "@bilup/scratch-l10n": "https://github.com/Bilup/scratch-l10n/archive/6bcaee81f6bb5d094d88e73fa2dd1c1a44fb329c.tar.gz",
+    "@bilup/scratch-storage": "https://github.com/Bilup/scratch-storage/archive/54e6f928b22aa075ce09908aac6c287a654a62a6.tar.gz",
+    "@bilup/scratch-svg-renderer": "https://github.com/Bilup/scratch-svg-renderer/archive/cb48d4ab124c86cd355f500a4abdb41b3a560af8.tar.gz",
+    "scratch-audio": "https://github.com/Bilup/scratch-audio/archive/4a4e4b225280eb4541d6997aa22f678a35ab1ae6.tar.gz",
+    "scratch-blocks": "https://github.com/Bilup/new-scratch-blocks/archive/468d2fb713c9009a9f506d158f8f186dede26b73.tar.gz",
+    "scratch-paint": "https://github.com/Bilup/scratch-paint/archive/9e774ac85bd295fa726b9a7c137fcc5b3e679473.tar.gz",
+    "scratch-parser": "https://github.com/Bilup/scratch-parser/archive/87a26f096e719e2204f96bfb859e10a709449e59.tar.gz",
+    "scratch-render": "https://github.com/Bilup/scratch-render/archive/758a414248724dc3b21a78fe0f238a60cbe2ff9a.tar.gz",
+    "scratch-render-fonts": "https://github.com/Bilup/scratch-render-fonts/archive/d09642667e6b3ca7cf9420cd92350ce177694ad5.tar.gz",
+    "scratch-vm": "https://github.com/Bilup/scratch-vm/archive/e5b1731dced450d106e21cf36fbeda4cc95d034a.tar.gz"
+  },
+  "private": true
+}

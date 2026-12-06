@@ -1,0 +1,38 @@
+.DS_Store
+thumbs.db
+node_modules/
+.idea/
+.vscode
+temp/
+
+# Built files
+dist
+dist-renderer-webpack
+dist-library-files
+dist-extensions
+dist-extensions-temp
+dist-bilup-extensions
+dist-bilup-extensions-temp
+dist-astra-extensions
+dist-astra-extensions-temp
+dist-mw-extensions
+dist-mw-extensions-temp
+dist-sp-extensions
+dist-sp-extensions-temp
+src-renderer/packager/standalone.html
+
+# Debian release scripts create files that shouldn't be committed
+deb
+
+# Mac App Store
+distribution.provisionprofile
+development.provisionprofile
+
+# Apple App Store Connect API key
+*.p8
+
+#Prevent anyone upload GitHub Actions Files here
+download/
+
+.workbuddy
+.trae

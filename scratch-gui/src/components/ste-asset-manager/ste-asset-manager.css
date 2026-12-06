@@ -1,0 +1,511 @@
+@import "../../css/colors.css";
+
+/* ---------------------------------------------------------------------------
+   素材管理
+   排版沿用编辑器其它窗口的那套：细线、紧凑的 13px 字号、方角 6~8px。
+   缩略图区用淡格纹，透明 PNG / SVG 也能看清形状。
+   --------------------------------------------------------------------------- */
+
+.modalContent {
+    width: 100%;
+    height: 100%;
+}
+
+.body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    background: $ui-modal-background;
+    color: $text-primary;
+    font-size: 0.8125rem;
+    overflow: hidden;
+}
+
+.dragOver::after {
+    content: "";
+    position: absolute;
+    z-index: 30;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border: 2px dashed $looks-secondary;
+    background: color-mix(in srgb, $looks-secondary 8%, transparent);
+    pointer-events: none;
+}
+
+/* --------------------------------- 工具栏 --------------------------------- */
+
+.toolbar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid $ui-black-transparent;
+}
+
+.toolButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: 30px;
+    padding: 0 0.65rem;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: $text-primary;
+    font: inherit;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+}
+
+.toolButton:hover:not(:disabled) {
+    background: $ui-black-transparent;
+}
+
+.toolButton:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.toolDivider {
+    width: 1px;
+    height: 20px;
+    margin: 0 0.15rem;
+    background: $ui-black-transparent;
+}
+
+.search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 0 1 220px;
+    min-width: 120px;
+}
+
+.searchIcon {
+    position: absolute;
+    left: 0.5rem;
+    color: $text-primary-transparent;
+    pointer-events: none;
+}
+
+.searchInput {
+    width: 100%;
+    height: 30px;
+    padding: 0 1.6rem 0 1.7rem;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 6px;
+    background: $input-background;
+    color: $text-primary;
+    font: inherit;
+    font-size: 0.78rem;
+    outline: none;
+}
+
+.searchInput:focus {
+    border-color: $looks-secondary;
+}
+
+.searchInput::placeholder {
+    color: $text-primary-transparent;
+}
+
+.searchClear {
+    position: absolute;
+    right: 0.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: $text-primary-transparent;
+    cursor: pointer;
+}
+
+.searchClear:hover {
+    background: $ui-black-transparent;
+    color: $text-primary;
+}
+
+.filters {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    margin-left: auto;
+    padding: 2px;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 7px;
+}
+
+.filter {
+    height: 24px;
+    padding: 0 0.55rem;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: $text-primary-transparent;
+    font: inherit;
+    font-size: 0.74rem;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.filter:hover {
+    color: $text-primary;
+}
+
+.filterActive {
+    background: $ui-black-transparent;
+    color: $text-primary;
+}
+
+/* --------------------------------- 选择栏 --------------------------------- */
+
+.selectionBar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.4rem 0.85rem;
+    border-bottom: 1px solid $ui-black-transparent;
+    font-size: 0.72rem;
+    color: $text-primary-transparent;
+}
+
+.count {
+    font-variant-numeric: tabular-nums;
+}
+
+.linkButton {
+    padding: 0;
+    border: none;
+    background: none;
+    color: $looks-secondary;
+    font: inherit;
+    font-size: 0.72rem;
+    cursor: pointer;
+}
+
+.linkButton:hover:not(:disabled) {
+    text-decoration: underline;
+}
+
+.linkButton:disabled {
+    color: $text-primary-transparent;
+    cursor: default;
+}
+
+.hint {
+    margin-left: auto;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* --------------------------------- 网格 ----------------------------------- */
+
+.gridWrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 0.55rem;
+    padding: 0.75rem;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.4rem 0.4rem 0.45rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: $text-primary;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.12s ease, background-color 0.12s ease, transform 0.12s ease;
+}
+
+.card:hover {
+    background: $ui-black-transparent;
+    border-color: $ui-black-transparent;
+}
+
+.card:active {
+    transform: translateY(1px);
+}
+
+.cardSelected {
+    border-color: $looks-secondary;
+    background: color-mix(in srgb, $looks-secondary 10%, transparent);
+}
+
+.thumb {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 6px;
+    background-color: $ui-white;
+    background-image:
+        linear-gradient(45deg, rgba(0, 0, 0, 0.045) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(0, 0, 0, 0.045) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(0, 0, 0, 0.045) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(0, 0, 0, 0.045) 75%);
+    background-size: 12px 12px;
+    background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+}
+
+.thumb img {
+    width: 100%;
+    height: 100%;
+    padding: 9px;
+    box-sizing: border-box;
+    object-fit: contain;
+    image-rendering: auto;
+}
+
+.thumbFallback {
+    color: $text-primary-transparent;
+}
+
+.check {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 50%;
+    background: $ui-modal-background;
+    color: transparent;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.card:hover .check {
+    border-color: $looks-secondary;
+}
+
+.cardSelected .check {
+    border-color: $looks-secondary;
+    background: $looks-secondary;
+    color: $ui-white;
+}
+
+.cardName {
+    display: block;
+    overflow: hidden;
+    font-size: 0.74rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.cardMeta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.3rem;
+    color: $text-primary-transparent;
+    font-size: 0.64rem;
+}
+
+.cardMeta em {
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------- 空状态 --------------------------------- */
+
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 2rem 1.5rem;
+    color: $text-primary-transparent;
+    text-align: center;
+}
+
+.emptyTitle {
+    margin: 0.7rem 0 0.35rem;
+    color: $text-primary;
+    font-size: 0.86rem;
+}
+
+.emptyText {
+    max-width: 26rem;
+    margin: 0;
+    font-size: 0.74rem;
+    line-height: 1.8;
+}
+
+/* --------------------------------- 忙碌 ----------------------------------- */
+
+.busy {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 8px;
+    background: $ui-modal-background;
+    box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.4);
+    color: $text-primary;
+    font-size: 0.74rem;
+}
+
+.spinner {
+    animation: ste-spin 0.9s linear infinite;
+}
+
+.busyBar {
+    position: relative;
+    width: 68px;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: $ui-black-transparent;
+}
+
+.busyBar i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    background: $looks-secondary;
+    transition: width 0.2s ease;
+}
+
+/* --------------------------------- 底栏 ----------------------------------- */
+
+.footer {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.75rem;
+    border-top: 1px solid $ui-black-transparent;
+}
+
+.footerLeft {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 0.72rem;
+    color: $text-primary-transparent;
+}
+
+.status {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.confirm {
+    color: $red-primary;
+}
+
+.footerActions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.modeSelect {
+    height: 30px;
+    padding: 0 0.3rem;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 6px;
+    background: $input-background;
+    color: $text-primary;
+    font: inherit;
+    font-size: 0.72rem;
+    cursor: pointer;
+}
+
+.primaryButton {
+    height: 30px;
+    padding: 0 0.85rem;
+    border: 1px solid $looks-secondary;
+    border-radius: 6px;
+    background: $looks-secondary;
+    color: $ui-white;
+    font: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: filter 0.12s ease, opacity 0.12s ease;
+}
+
+.primaryButton:hover:not(:disabled) {
+    filter: brightness(1.06);
+}
+
+.primaryButton:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.dangerButton {
+    height: 30px;
+    padding: 0 0.85rem;
+    border: 1px solid $red-primary;
+    border-radius: 6px;
+    background: $red-primary;
+    color: $ui-white;
+    font: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
+.fileInput {
+    display: none;
+}
+
+@keyframes ste-spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 720px) {
+    .hint {
+        display: none;
+    }
+
+    .modeSelect {
+        display: none;
+    }
+}
